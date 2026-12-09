@@ -1,0 +1,97 @@
+#define crvenaLED 12
+#define zutaLED 11
+#define zelenaLED 10
+#define tipkalo1 2
+#define tipkalo2 3
+
+bool stanjeTipkala1 = HIGH;
+bool zadnjeStanjeTipkala1 = HIGH;
+bool stanjeTipkala2 = HIGH;
+
+int rezimRada = 0;
+int zadnjiIspisaniRezim = -1; 
+unsigned long zadnjeVrijemePromjene = 0;
+const unsigned long debounceVrijeme = 50; 
+void setup() {
+  Serial.begin(9600);
+
+  pinMode(crvenaLED, OUTPUT);
+  pinMode(zutaLED, OUTPUT);
+  pinMode(zelenaLED, OUTPUT);
+  pinMode(tipkalo1, INPUT_PULLUP);
+  pinMode(tipkalo2, INPUT_PULLUP);
+
+  digitalWrite(crvenaLED, LOW);
+  digitalWrite(zutaLED, LOW);
+  digitalWrite(zelenaLED, LOW);
+}
+
+void loop() {
+  stanjeTipkala1 = digitalRead(tipkalo1);
+  stanjeTipkala2 = digitalRead(tipkalo2);
+
+  if (stanjeTipkala2 == LOW) {
+    rezimRada = 0;
+  }
+
+  if (stanjeTipkala1 == LOW && zadnjeStanjeTipkala1 == HIGH) {
+    if (millis() - zadnjeVrijemePromjene > debounceVrijeme) {
+      rezimRada = (rezimRada + 1) % 4;
+      zadnjeVrijemePromjene = millis();
+    }
+  }
+
+  zadnjeStanjeTipkala1 = stanjeTipkala1;
+
+  switch (rezimRada) {
+    case 0:
+      digitalWrite(crvenaLED, LOW);
+      digitalWrite(zutaLED, LOW);
+      digitalWrite(zelenaLED, LOW);
+      if (zadnjiIspisaniRezim != 0) {
+        Serial.println("Rezim 0: ISKLJUCENO");
+        zadnjiIspisaniRezim = 0;
+      }
+      break;
+
+    case 1:
+      digitalWrite(crvenaLED, LOW);
+      digitalWrite(zutaLED, LOW);
+      digitalWrite(zelenaLED, HIGH);
+      if (zadnjiIspisaniRezim != 1) {
+        Serial.println("Rezim 1: EKO RADA");
+        zadnjiIspisaniRezim = 1;
+      }
+      break;
+
+    case 2:
+      digitalWrite(crvenaLED, LOW);
+      digitalWrite(zutaLED, HIGH);
+      digitalWrite(zelenaLED, LOW);
+      if (zadnjiIspisaniRezim != 2) {
+        Serial.println("Rezim 2: POJACANI RAD");
+        zadnjiIspisaniRezim = 2;
+      }
+      break;
+
+    case 3:
+      digitalWrite(crvenaLED, HIGH);
+      digitalWrite(zutaLED, LOW);
+      digitalWrite(zelenaLED, LOW);
+      if (zadnjiIspisaniRezim != 3) {
+        Serial.println("Rezim 3: MAKSIMALNO OPTERECENJE");
+        zadnjiIspisaniRezim = 3;
+      }
+      break;
+
+    default:
+      digitalWrite(crvenaLED, LOW);
+      digitalWrite(zutaLED, LOW);
+      digitalWrite(zelenaLED, LOW);
+      if (zadnjiIspisaniRezim != -99) {
+        Serial.println("Greska: Nepoznat rezim!");
+        zadnjiIspisaniRezim = -99;
+      }
+      break;
+  }
+}
